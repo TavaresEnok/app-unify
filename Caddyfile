@@ -55,6 +55,15 @@
 		}
 	}
 
+	# URLs curtas de documentos legais por provedor (Play Store / LGPD)
+	@legal_pages path_regexp legal ^/(privacidade|exclusao-de-dados|termos)/([a-zA-Z0-9_-]{1,64})/?$
+	handle @legal_pages {
+		rewrite * /public/providers/{re.legal.2}/{re.legal.1}
+		reverse_proxy api-service:9136 {
+			import cliente_real
+		}
+	}
+
 	handle /apk-builder/* {
 		uri strip_prefix /apk-builder
 		reverse_proxy {$APK_BUILDER_UPSTREAM:apk-builder:8035} {
